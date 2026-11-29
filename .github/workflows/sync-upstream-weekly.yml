@@ -35,5 +35,11 @@ jobs:
               git add ".github/workflows/$f"
             fi
           done
-          git commit -m "Restore fork-only workflows after upstream sync" || echo "nothing to commit"
+          # Drop the upstream daily sync workflow: it runs on GITHUB_TOKEN
+          # without 'workflows' permission and fails whenever upstream changes
+          # a workflow file. This weekly sync is the fork's only sync mechanism.
+          if [ -f .github/workflows/sync-upstream.yml ]; then
+            git rm -f .github/workflows/sync-upstream.yml
+          fi
+          git commit -m "Sync upstream: restore fork-only workflows, drop upstream daily sync" || echo "nothing to commit"
           git push --force origin main
